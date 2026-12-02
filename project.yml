@@ -5,4 +5,4 @@ what: "Roll Five: a five-dice scoring game in one self-contained page"          
 next: "Remember high score and add a play-again button"              # the next step
 active: false         # true pulls this repo's tasks into J's queue
 public: false         # informational; each sprint day's snapshot decides publishing
-settings_done: false  # J sets the repo settings listed in CLAUDE.md, then this flips to true
+settings_done: true   # J sets the repo settings listed in CLAUDE.md, then this flips to true
