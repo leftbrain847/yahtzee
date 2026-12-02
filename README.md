@@ -1,25 +1,27 @@
-# PROJECT_NAME
+# Roll Five
 
-One line: what this does and who it's for.
+A five-dice scoring game in the classic dice-poker genre: roll up to three times per turn, hold dice, and fill all 13 rows of the score card. It's one self-contained HTML page with no dependencies.
 
 ## Run
 ```
-# exact commands from a clean clone
+npm run build        # writes dist/index.html
+# open dist/index.html in a browser
 ```
 
 ## Test
 ```
-# exact test command (CI runs the same thing)
+npm test             # same command CI runs
 ```
 
 ## Deployed
-- Live: (link)
-- Day snapshot: `YYYY-MM-DD - Project` (frozen; never edited)
+- Live: not deployed yet
+- Day snapshot: `snapshots/2026-12-01 - Roll Five.html` (frozen; never edited)
 
 ## Ship a sprint day
 Set `project` in `sprint.config.json`, then freeze the day's page:
 ```
-node scripts/snapshot.mjs <page.html>            # private
-node scripts/snapshot.mjs <page.html> --public   # opts in to the public sprint site
+npm run build
+node scripts/snapshot.mjs dist/index.html            # private
+node scripts/snapshot.mjs dist/index.html --public   # opts in to the public sprint site
 ```
 Commit `snapshots/` to `main` (via PR). The index's nightly refresh logs the day automatically; public pages still have to pass its UAT and secret scan.

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roll Five</title>
+<style>
+  :root { --bg:#10141a; --fg:#e8edf3; --mute:#8a96a6; --card:#1a212b; --acc:#4fb3ff; --held:#f5b942; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.4 system-ui,sans-serif; background:var(--bg); color:var(--fg); display:flex; justify-content:center; }
+  main { width:100%; max-width:460px; padding:16px; }
+  h1 { font-size:22px; margin:4px 0 12px; }
+  .dice { display:flex; gap:8px; justify-content:space-between; margin-bottom:10px; }
+  .die { flex:1; aspect-ratio:1; font-size:32px; font-weight:700; border-radius:12px; border:3px solid transparent; background:var(--card); color:var(--fg); cursor:pointer; }
+  .die.held { border-color:var(--held); color:var(--held); }
+  #roll { width:100%; padding:12px; font-size:17px; font-weight:600; border:0; border-radius:10px; background:var(--acc); color:#04121f; cursor:pointer; }
+  #roll:disabled { opacity:.4; cursor:default; }
+  #status { color:var(--mute); margin:8px 0; min-height:1.4em; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:6px 8px; border-bottom:1px solid #222b37; }
+  td.n { text-align:right; width:70px; }
+  tr.pick { cursor:pointer; } tr.pick:hover td { background:#1f2834; }
+  tr.pick td.n { color:var(--acc); }
+  tr.sum td { color:var(--mute); } tr.total td { font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Roll Five</h1>
+  <div class="dice" id="dice"></div>
+  <button id="roll">Roll</button>
+  <div id="status"></div>
+  <table id="card"></table>
+</main>
+<script>
+/*GAME*/
+(() => {
+  let s = newGame();
+  const $ = (id) => document.getElementById(id);
+  function render() {
+    const fresh = s.rollsLeft === CONFIG.rollsPerTurn;
+    $('dice').innerHTML = s.dice.map((d, i) => `<button class="die${s.held[i] ? ' held' : ''}" data-i="${i}" aria-label="die ${i + 1}: ${fresh ? 'not rolled' : d}${s.held[i] ? ', held' : ''}">${fresh ? '·' : d}</button>`).join('');
+    const over = isOver(s);
+    $('roll').disabled = s.rollsLeft === 0 || over;
+    $('roll').textContent = over ? 'Game over' : `Roll (${s.rollsLeft} left)`;
+    const t = totals(s.card);
+    $('status').textContent = over ? `Final score: ${t.total}. Reload to play again.` : fresh ? `Turn ${s.turn} of ${CATEGORIES.length}: roll the dice.` : 'Tap dice to hold, then roll or pick a row.';
+    const row = (c) => {
+      const done = c.id in s.card;
+      const can = !done && !fresh;
+      return `<tr class="${can ? 'pick' : ''}" data-id="${c.id}"><td>${c.label}</td><td class="n">${done ? s.card[c.id] : can ? score(c.id, s.dice) : ''}</td></tr>`;
+    };
+    $('card').innerHTML = CATEGORIES.filter((c) => c.upper).map(row).join('') +
+      `<tr class="sum"><td>Bonus (${CONFIG.upperBonusThreshold}+ up top)</td><td class="n">${t.bonus}</td></tr>` +
+      CATEGORIES.filter((c) => !c.upper).map(row).join('') +
+      `<tr class="total"><td>Total</td><td class="n">${t.total}</td></tr>`;
+  }
+  $('roll').onclick = () => { s = roll(s); render(); };
+  $('dice').onclick = (e) => { const b = e.target.closest('.die'); if (b) { s = toggleHold(s, +b.dataset.i); render(); } };
+  $('card').onclick = (e) => { const r = e.target.closest('tr.pick'); if (r) { s = choose(s, r.dataset.id); render(); } };
+  render();
+})();
+</script>
+</body>
+</html>
